@@ -153,9 +153,10 @@ class Registre:
             print(f"[registre] modèle créé : {nom}")
 
         deja = [v for v in self.client.search_model_versions(f"name='{nom}'") if v.run_id == rid]
-        if deja:
+        if deja:  # rien de nouveau : on ne touche pas aux alias
             version = deja[0]
             print(f"[registre] le run {rid[:8]} est déjà la version {version.version} de {nom}")
+            return version
         else:
             score = run.data.metrics.get(cfg["metrique"])
             version = self.client.create_model_version(
