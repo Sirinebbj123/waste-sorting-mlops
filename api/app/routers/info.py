@@ -21,6 +21,14 @@ def lire_rapport(nom: str, cles: list[str]) -> dict[str, float]:
     return {cle: rapport[cle] for cle in cles if cle in rapport}
 
 
+def lire_registre() -> dict:
+    """ml/reports/registre.json : écrit par `registre.py telecharger` (CD), absent en local."""
+    chemin = RAPPORTS / "registre.json"
+    if not chemin.exists():
+        return {}
+    return json.loads(chemin.read_text(encoding="utf-8"))
+
+
 @router.get("/info", response_model=InfoResponse)
 def info(pipeline: Annotated[object, Depends(get_pipeline)]):
     return {
@@ -31,6 +39,7 @@ def info(pipeline: Annotated[object, Depends(get_pipeline)]):
                 "yolo_yolov8n_640.json", ["val_mAP50", "val_precision", "val_recall"]
             ),
         },
+        "registre": lire_registre(),
         "classes": [
             {"matiere": c, "matiere_fr": MATIERES_FR[c], "poubelle": POUBELLES[c]} for c in CLASSES
         ],

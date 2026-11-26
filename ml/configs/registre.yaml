@@ -1,0 +1,26 @@
+# Model Registry MLflow (DagsHub) : quels runs deviennent des modèles enregistrés.
+# Lu par ml/src/registry/registre.py et par les flows Prefect (ml/flows/).
+#
+# Alias utilisés dans le registre :
+#   champion   = le modèle en service (celui que le CD met dans l'image Docker)
+#   challenger = le dernier modèle enregistré, candidat à la promotion
+#   precedent  = l'ancien champion, pour revenir en arrière en une commande
+marge_promotion: 0.0     # le challenger doit faire strictement mieux que champion + marge
+
+modeles:
+  cls:
+    nom: ecotri-classifieur            # nom dans le registre
+    experience: trashnet-classifier    # expérience MLflow où train_cls.py écrit ses runs
+    run_name: resnet18_ft
+    artefact: cls_resnet18_ft.pt       # fichier de poids enregistré dans le run (log_artifact)
+    fichier_local: ml/models/cls_resnet18_ft.pt
+    rapport: ml/reports/cls_resnet18_ft.json
+    metrique: val_f1_macro             # métrique utilisée pour comparer (plus haut = mieux)
+  yolo:
+    nom: ecotri-detecteur
+    experience: roboflow-detector
+    run_name: yolov8n_640
+    artefact: best.pt
+    fichier_local: ml/models/yolo_yolov8n_640.pt
+    rapport: ml/reports/yolo_yolov8n_640.json
+    metrique: val_mAP50

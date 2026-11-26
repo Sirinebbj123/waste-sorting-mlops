@@ -77,3 +77,17 @@ python scripts/generer_trafic.py --dossier ml/data/processed/trashnet/test --nom
 Configuration : `monitoring/prometheus/` (collecte et alertes), `monitoring/grafana/`
 (source de données et tableau de bord, chargés automatiquement). Choix expliqués dans
 [docs/decisions/0004-monitoring.md](docs/decisions/0004-monitoring.md).
+## Model Registry (MLflow sur DagsHub)
+
+Deux modèles enregistrés : `ecotri-classifieur` et `ecotri-detecteur`, avec des alias
+`champion` (en service), `challenger` (candidat) et `precedent` (retour arrière).
+
+```bash
+python ml/src/registry/registre.py enregistrer --modele cls        # dernier run -> challenger
+python ml/src/registry/registre.py comparer --modele cls --promouvoir
+python ml/src/registry/registre.py lister
+python ml/src/registry/registre.py retour-arriere --modele cls
+```
+
+Le CD met dans l'image la version `champion` ; `/info` l'affiche (champ `registre`).
+Choix expliqués dans [docs/decisions/0011-model-registry.md](docs/decisions/0011-model-registry.md).

@@ -36,3 +36,7 @@ class InfoResponse(BaseModel):
         description="Scores sur le jeu de validation, lus dans ml/reports/*.json"
     )
     classes: list[Classe]
+    registre: dict[str, dict] = Field(
+        default_factory=dict,
+        description="Versions du Model Registry MLflow mises dans l'image (vide si build local)",
+    )

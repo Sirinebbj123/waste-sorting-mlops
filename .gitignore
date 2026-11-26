@@ -16,3 +16,5 @@ ml/models/
 ml/runs/
 *.pt
 dvc_plots/
+# Écrit par ml/src/registry/registre.py telecharger (au moment du déploiement)
+ml/reports/registre.json
