@@ -17,7 +17,6 @@ spec.loader.exec_module(registre)
 def reg(tmp_path, monkeypatch):
     uri = f"sqlite:///{(tmp_path / 'mlflow.db').as_posix()}"
     monkeypatch.setenv("MLFLOW_TRACKING_URI", uri)
-    monkeypatch.delenv("MLFLOW_REGISTRY_URI", raising=False)
     mlflow.set_tracking_uri(uri)
     # artefacts dans tmp_path, pas dans le dossier du projet
     mlflow.set_experiment(

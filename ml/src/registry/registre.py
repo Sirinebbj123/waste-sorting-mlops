@@ -55,7 +55,6 @@ def lire_config() -> dict:
 def client_mlflow() -> MlflowClient:
     uri = os.environ.get("MLFLOW_TRACKING_URI") or "sqlite:///" + (ROOT / "mlflow.db").as_posix()
     mlflow.set_tracking_uri(uri)
-    mlflow.set_registry_uri(os.environ.get("MLFLOW_REGISTRY_URI") or uri)
     return MlflowClient()
 
 
