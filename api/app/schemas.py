@@ -32,11 +32,11 @@ class Classe(BaseModel):
 
 class InfoResponse(BaseModel):
     versions: dict[str, str] = Field(description="Fichiers de modèles et début de leur md5 DVC")
-    scores: dict[str, dict[str, float]] = Field(
-        description="Scores sur le jeu de validation, lus dans ml/reports/*.json"
-    )
-    classes: list[Classe]
     registre: dict[str, dict] = Field(
         default_factory=dict,
         description="Versions du Model Registry MLflow mises dans l'image (vide si build local)",
     )
+    scores: dict[str, dict[str, float]] = Field(
+        description="Scores sur le jeu de validation, lus dans ml/reports/*.json"
+    )
+    classes: list[Classe]
