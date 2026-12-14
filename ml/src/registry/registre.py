@@ -158,7 +158,7 @@ class Registre:
             print(f"[registre] le run {rid[:8]} est déjà la version {version.version} de {nom}")
             return version
         else:
-            score = run.data.metrics.get(cfg["metrique"])
+            score = self.score_du_run(run, cfg)
             version = self.client.create_model_version(
                 nom,
                 source=f"{run.info.artifact_uri}/{cfg['artefact']}",
@@ -182,6 +182,22 @@ class Registre:
             self.poser_alias(nom, alias, version.version)
             print(f"[registre] version {version.version} -> {alias}")
         return version
+
+    def score_du_run(self, run, cfg: dict) -> float | None:
+        """Score du mod?le gard? (rapport JSON du run), pas celui de la derni?re ?poque."""
+        nom = Path(cfg.get("rapport", "")).name
+        if nom:
+            try:
+                with tempfile.TemporaryDirectory() as dossier:
+                    chemin = mlflow.artifacts.download_artifacts(
+                        run_id=run.info.run_id, artifact_path=nom, dst_path=dossier
+                    )
+                    rapport = json.loads(Path(chemin).read_text(encoding="utf-8"))
+                if cfg["metrique"] in rapport:
+                    return float(rapport[cfg["metrique"]])
+            except Exception:
+                pass
+        return run.data.metrics.get(cfg["metrique"])
 
     def score(self, cfg: dict, version) -> float | None:
         if version is None:
