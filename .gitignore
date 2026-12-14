@@ -16,3 +16,5 @@ ml/models/
 ml/runs/
 *.pt
 dvc_plots/
+# Journal local de l'orchestration Prefect
+ml/reports/orchestration/

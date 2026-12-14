@@ -1,0 +1,20 @@
+# Model Registry MLflow : quels runs deviennent quels modèles enregistrés.
+# Un challenger devient champion seulement s'il fait mieux que champion + marge.
+marge_promotion: 0.0
+
+modeles:
+  cls:
+    nom: ecotri-classifieur          # nom dans le registre (onglet Models)
+    experience: trashnet-classifier  # expérience MLflow où chercher le run
+    run_name: resnet18_ft            # nom du run (voir train_cls.py)
+    artefact: cls_resnet18_ft.pt     # fichier de poids enregistré dans le run
+    rapport: cls_resnet18_ft.json    # rapport JSON du run (score du meilleur modèle)
+    metrique: val_f1_macro           # plus grand = meilleur
+  yolo:
+    nom: ecotri-detecteur
+    experience: roboflow-detector
+    run_name: yolov8n_640
+    artefact: best.pt
+    rapport: yolo_yolov8n_640.json
+    metrique: val_mAP50
+    fichier_local: yolo_yolov8n_640.pt   # nom du fichier dans ml/models/ (sinon = artefact)
