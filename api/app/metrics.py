@@ -7,6 +7,8 @@ Deux familles :
   (par exemple la confiance qui baisse) sans regarder les photos une par une.
 """
 
+import shutil
+
 from prometheus_client import Counter, Gauge, Histogram
 
 REQUETES = Counter(
@@ -45,6 +47,34 @@ MODELES = Gauge(
     "Version des modèles en service (fichier et md5 DVC) ; la valeur vaut toujours 1",
     ["detecteur", "classifieur"],
 )
+
+DISQUE_LIBRE = Gauge("ecotri_disque_libre_octets", "Espace disque libre dans le conteneur")
+DISQUE_TOTAL = Gauge("ecotri_disque_total_octets", "Taille du disque du conteneur")
+
+# ---------- Qualité des prédictions et dérive ----------
+AVIS = Counter(
+    "ecotri_avis",
+    "Avis des utilisateurs sur les prédictions (bouton correct / prédiction fausse)",
+    ["correct", "matiere"],
+)
+DERIVE_PVALEUR = Gauge(
+    "ecotri_derive_pvaleur",
+    "p-valeur du test de Kolmogorov-Smirnov (photos récentes contre entraînement)",
+    ["caracteristique"],
+)
+DERIVE = Gauge("ecotri_derive", "1 si une dérive des données est détectée, sinon 0")
+
+
+def mesurer_disque() -> None:
+    usage = shutil.disk_usage("/")
+    DISQUE_LIBRE.set(usage.free)
+    DISQUE_TOTAL.set(usage.total)
+
+
+def enregistrer_derive(etat: dict) -> None:
+    DERIVE.set(1 if etat["derive"] else 0)
+    for nom, test in etat["tests"].items():
+        DERIVE_PVALEUR.labels(caracteristique=nom).set(test["p_valeur"])
 
 
 def enregistrer_prediction(resultat: dict, duree_s: float) -> None:
