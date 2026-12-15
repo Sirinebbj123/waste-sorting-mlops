@@ -1,0 +1,17 @@
+# Orchestration Prefect : étapes DVC lancées par le flow ecotri-pipeline, dans cet ordre
+etapes:
+  - prepare_trashnet
+  - prepare_roboflow
+  - train_cls
+  - train_yolo
+
+# Délai maximum de chaque étape (minutes). Au-delà, la commande est arrêtée et la tâche échoue.
+timeouts_minutes:
+  defaut: 30
+  train_cls: 120
+  train_yolo: 240
+
+# Nouvelles tentatives des commandes réseau (dvc pull, dvc push)
+reseau:
+  tentatives: 3
+  attentes_secondes: [10, 30, 60]
