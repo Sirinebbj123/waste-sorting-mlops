@@ -5,8 +5,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from PIL import Image
 
+from app.derive import ajouter_photo, etat_derive
 from app.inference import get_pipeline
-from app.metrics import enregistrer_prediction
+from app.metrics import enregistrer_derive, enregistrer_prediction
 from app.schemas import PredictResponse
 
 router = APIRouter()
@@ -34,5 +35,7 @@ async def predict(
     resultat = pipeline.predire(image)
     duree_s = time.perf_counter() - debut
     enregistrer_prediction(resultat, duree_s)
+    ajouter_photo(image)
+    enregistrer_derive(etat_derive())
     duree_ms = round(duree_s * 1000, 1)
     return {**resultat, "nb_dechets": len(resultat["detections"]), "duree_ms": duree_ms}

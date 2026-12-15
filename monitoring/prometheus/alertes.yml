@@ -38,3 +38,47 @@ groups:
           severity: critique
         annotations:
           summary: "Plus de 5 % des requêtes finissent en erreur serveur (5xx)"
+  - name: ecotri-ressources-et-modele
+    rules:
+      - alert: MemoireApiElevee
+        expr: process_resident_memory_bytes{job="ecotri-api"} > 2e9
+        for: 2m
+        labels:
+          severity: attention
+        annotations:
+          summary: "L'API utilise plus de 2 Go de RAM"
+
+      - alert: CpuApiSature
+        expr: rate(process_cpu_seconds_total{job="ecotri-api"}[1m]) > 0.9
+        for: 5m
+        labels:
+          severity: attention
+        annotations:
+          summary: "L'API utilise plus de 90 % d'un cœur de processeur depuis 5 minutes"
+
+      - alert: DisquePresquePlein
+        expr: ecotri_disque_libre_octets / ecotri_disque_total_octets < 0.1
+        for: 5m
+        labels:
+          severity: critique
+        annotations:
+          summary: "Moins de 10 % d'espace disque libre dans le conteneur de l'API"
+
+      - alert: DeriveDesDonnees
+        expr: ecotri_derive == 1
+        for: 1m
+        labels:
+          severity: attention
+        annotations:
+          summary: "Les photos reçues ne ressemblent plus aux photos d'entraînement (test KS, p < 0,01)"
+
+      - alert: TropDePredictionsFausses
+        expr: >
+          sum(increase(ecotri_avis_total{correct="non"}[1h]))
+            / sum(increase(ecotri_avis_total[1h])) > 0.3
+          and sum(increase(ecotri_avis_total[1h])) >= 10
+        for: 5m
+        labels:
+          severity: attention
+        annotations:
+          summary: "Plus de 30 % des prédictions signalées fausses sur la dernière heure"

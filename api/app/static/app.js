@@ -371,6 +371,25 @@ async function chargerInfos() {
     $("modeles").textContent = "Modèles indisponibles : l'API répond-elle ?";
   }
 }
+// ---------- Avis de l'utilisateur : mesure la qualité réelle des prédictions ----------
+
+async function envoyerAvis(correct) {
+  if (!etat.resultat) return;
+  const premier = etat.resultat.detections[0];
+  try {
+    await fetch("/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ correct, matiere: premier ? premier.matiere : "aucune" }),
+    });
+    toast(correct ? "Merci pour ton avis !" : "Merci, l'erreur est enregistrée");
+  } catch {
+    toast("Avis non envoyé");
+  }
+}
+
+$("avis-ok").addEventListener("click", () => envoyerAvis(true));
+$("avis-faux").addEventListener("click", () => envoyerAvis(false));
 
 // ---------- Démarrage ----------
 

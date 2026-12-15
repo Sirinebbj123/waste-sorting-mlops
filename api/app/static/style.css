@@ -203,3 +203,5 @@ h3 { font-size: 1rem; margin-bottom: 14px; }
   .depot { padding: 28px 12px; }
   .stats { flex-direction: column; align-items: flex-start; }
 }
+/* Boutons d'avis sous le résultat */
+.avis { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }

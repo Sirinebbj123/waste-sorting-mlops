@@ -6,8 +6,8 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from app.metrics import DUREE_REQUETE, REQUETES
-from app.routers import info, predict
+from app.metrics import DUREE_REQUETE, REQUETES, mesurer_disque
+from app.routers import info, predict, surveillance
 
 STATIC = Path(__file__).parent / "static"
 
@@ -18,6 +18,7 @@ app = FastAPI(
 )
 app.include_router(predict.router)
 app.include_router(info.router)
+app.include_router(surveillance.router)
 # Fichiers de l'application web (style.css, app.js...) servis sur /static/...
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -39,6 +40,7 @@ async def mesurer(request: Request, call_next):
 @app.get("/metrics", include_in_schema=False)
 def metrics() -> Response:
     """Les métriques au format texte de Prometheus (lu toutes les 5 s par Prometheus)."""
+    mesurer_disque()
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
