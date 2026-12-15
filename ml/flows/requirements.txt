@@ -1,0 +1,2 @@
+# Orchestration : pip install -r ml/flows/requirements.txt
+prefect==3.9.5
