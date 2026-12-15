@@ -1,6 +1,6 @@
 """Flow Prefect ecotri-entrainement-continu (CT) pour le classifieur.
 
-1. Faut-il réentraîner ? (DVC voit de nouvelles données / un code modifié, ou --simuler-derive)
+1. Faut-il réentraîner ? (dérive vue par le monitoring, DVC voit de nouvelles données / un code modifié, ou --simuler-derive)
 2. Réentraîner train_cls (dvc repro)
 3. Enregistrer le nouveau modèle comme challenger dans le Model Registry
 4. Le comparer au champion : promu seulement s'il est meilleur
@@ -11,7 +11,9 @@
 """
 
 import argparse
+import json
 import sys
+import urllib.request
 
 from prefect import flow, task
 from prefect.artifacts import create_markdown_artifact
@@ -23,10 +25,21 @@ import registre  # noqa: E402  (le script de Syrine)
 CFG = registre.CONFIG["modeles"]["cls"]
 
 
+def derive_vue_par_api() -> bool:
+    """Demande à l'API (monitoring) si elle voit une dérive. API éteinte : on continue sans."""
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8000/derive", timeout=5) as reponse:
+            return bool(json.loads(reponse.read()).get("derive"))
+    except OSError:
+        return False
+
+
 @task(name="faut-il réentraîner ?")
 def raison_de_reentrainer(simuler_derive: bool) -> str | None:
     if simuler_derive:
         return "dérive simulée"
+    if derive_vue_par_api():
+        return "dérive détectée par le monitoring (/derive)"
     sortie = lancer(["dvc", "status", "train_cls"], timeout_s=300)
     if "up to date" not in sortie:
         return "nouvelles données ou code modifié (dvc status)"
